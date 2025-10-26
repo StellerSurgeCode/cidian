@@ -9,7 +9,7 @@
 
 **一款现代化的桌面OCR翻译工具，融合AI技术与优雅UI设计**
 
-[功能特性](#-功能特性) • [快速开始](#-快速开始) • [使用指南](#-使用指南) • [技术架构](#-技术架构) • [开发计划](#-开发计划)
+[功能特性](#-功能特性) • [快速开始](#-快速开始) • [使用指南](#-使用指南) • [AI模型](#-ai-模型说明) • [技术架构](#-技术架构) • [常见问题](#-常见问题)
 
 ---
 
@@ -205,6 +205,44 @@ AfanTools/
     └── lib/
 ```
 
+#### 4️⃣ 下载 AI 模型文件 ⚠️
+
+由于模型文件较大（约 103MB），无法直接上传到 GitHub。
+
+**推荐：阿里巴巴达摩院 ModelScope（官方渠道）⭐**
+
+访问 [ModelScope 官网](https://modelscope.cn/)，搜索对应模型名称下载：
+
+1. **OCR 模型** (80.59 MB)
+   - 🔍 搜索：`cv_proxylessnas_ocr-detection-db-line-level_damo`
+   - 📥 直达：[模型页面](https://modelscope.cn/models/damo/cv_proxylessnas_ocr-detection-db-line-level_damo)
+   - 📝 重命名为：`inference.onnx`
+   - 说明：达摩院读光 OCR，支持中英文
+
+2. **TTS 模型** (22.74 MB)
+   - 🔍 搜索：`kitten tts` 或其他轻量级 TTS 模型
+   - 📝 命名为：`kitten_tts_nano_v0_1.onnx`
+   - 说明：离线语音合成（可选）
+
+**详细下载教程：** 查看 [MODELS.md](MODELS.md) 获取完整说明
+
+**下载后的目录结构：**
+
+```
+AfanTools/
+├── cidian-cpp/
+└── models/                          # 模型文件夹
+    ├── inference.onnx              # OCR 检测模型
+    ├── kitten_tts_nano_v0_1.onnx  # TTS 语音模型
+    ├── config.json                 # 配置文件
+    ├── inference.yml               # 推理配置
+    └── voices.npz                  # 语音参数
+```
+
+> 💡 **提示**：如果你不需要离线功能，可以跳过此步骤。程序会自动使用 Windows OCR API 和 Edge TTS 在线服务。
+> 
+> ⚙️ **自定义路径**：如需修改模型路径以避免打包错误，请编辑 `CMakeLists.txt` 第 **166-171** 行。详见 [MODELS.md](MODELS.md)。
+
 ### 🏗️ 编译构建
 
 #### 方法一: 使用构建脚本 (推荐)
@@ -308,6 +346,132 @@ build/bin/Release/
 | `右键点击悬浮球` | 打开设置菜单 |
 | `ESC` | 取消选择 |
 | `Ctrl+C` | 复制结果 |
+
+---
+
+## 🤖 AI 模型说明
+
+本项目使用了两个 ONNX 格式的 AI 模型，提供离线 OCR 和 TTS 功能。
+
+### 📊 模型详情
+
+#### 1. OCR 检测模型
+
+<table>
+<tr>
+<td width="30%"><strong>模型名称</strong></td>
+<td><code>inference.onnx</code></td>
+</tr>
+<tr>
+<td><strong>大小</strong></td>
+<td>80.59 MB</td>
+</tr>
+<tr>
+<td><strong>来源</strong></td>
+<td>阿里巴巴达摩院 - 读光 OCR</td>
+</tr>
+<tr>
+<td><strong>架构</strong></td>
+<td>DBNet + ProxylessNAS (轻量化backbone)</td>
+</tr>
+<tr>
+<td><strong>功能</strong></td>
+<td>文字检测与识别，支持中英文混合场景</td>
+</tr>
+<tr>
+<td><strong>特点</strong></td>
+<td>
+• 轻量化设计，仅 5M backbone<br>
+• 支持多种场景：印刷、手写、自然场景<br>
+• 高精度文字定位和识别<br>
+• 完全离线运行，保护隐私
+</td>
+</tr>
+<tr>
+<td><strong>许可证</strong></td>
+<td>Apache License 2.0</td>
+</tr>
+</table>
+
+**技术细节：**
+- **预处理**：图像灰度化、对比度增强、尺寸归一化
+- **推理引擎**：ONNX Runtime 1.23.2
+- **后处理**：文字区域分割、边界检测、坐标提取
+- **性能**：CPU 推理速度约 100-300ms/图（取决于图像大小）
+
+#### 2. TTS 语音合成模型
+
+<table>
+<tr>
+<td width="30%"><strong>模型名称</strong></td>
+<td><code>kitten_tts_nano_v0_1.onnx</code></td>
+</tr>
+<tr>
+<td><strong>大小</strong></td>
+<td>22.74 MB</td>
+</tr>
+<tr>
+<td><strong>来源</strong></td>
+<td>Kitten TTS - 轻量级语音合成</td>
+</tr>
+<tr>
+<td><strong>架构</strong></td>
+<td>Nano 版本神经网络 TTS</td>
+</tr>
+<tr>
+<td><strong>功能</strong></td>
+<td>文本转语音，支持中英文朗读</td>
+</tr>
+<tr>
+<td><strong>特点</strong></td>
+<td>
+• 超轻量化，适合实时合成<br>
+• 自然流畅的语音输出<br>
+• 支持多种语音风格<br>
+• 离线运行，无需联网
+</td>
+</tr>
+<tr>
+<td><strong>配套文件</strong></td>
+<td><code>voices.npz</code> - 语音参数库</td>
+</tr>
+</table>
+
+**技术细节：**
+- **输入**：文本字符串 + 语音风格参数
+- **输出**：16kHz 采样率的音频流
+- **延迟**：实时合成，延迟 < 100ms
+- **质量**：自然度良好，适合教育场景
+
+### 🔄 模型切换策略
+
+程序采用智能降级策略，自动选择最佳可用引擎：
+
+```
+OCR 引擎选择：
+1. Windows OCR API (优先) ← 系统自带，速度快
+2. ONNX Runtime OCR (备用) ← 需要模型文件
+
+TTS 引擎选择：
+1. Edge TTS (优先) ← 在线服务，音质最佳
+2. SAPI (备用) ← 系统自带
+3. ONNX TTS (备用) ← 需要模型文件，离线可用
+```
+
+> 💡 **建议**：
+> - 如果你的网络良好，使用 Windows OCR + Edge TTS 即可，无需下载模型
+> - 如果需要完全离线使用，或对隐私有要求，请下载 ONNX 模型
+> - 模型文件较大，首次下载需要时间，请耐心等待
+
+### 📈 性能对比
+
+| 引擎 | OCR 速度 | OCR 准确率 | TTS 音质 | 是否离线 | 文件大小 |
+|:---|:---:|:---:|:---:|:---:|:---:|
+| **Windows OCR** | ⚡⚡⚡ | ⭐⭐⭐⭐ | - | ❌ | 0 MB |
+| **ONNX OCR** | ⚡⚡ | ⭐⭐⭐⭐⭐ | - | ✅ | 80.59 MB |
+| **Edge TTS** | - | - | ⭐⭐⭐⭐⭐ | ❌ | 0 MB |
+| **SAPI** | - | - | ⭐⭐⭐ | ✅ | 0 MB |
+| **ONNX TTS** | - | - | ⭐⭐⭐⭐ | ✅ | 22.74 MB |
 
 ---
 
@@ -447,6 +611,25 @@ Signal/Slot 机制
 - ✨ 智能翻译系统
 - ✨ TTS语音朗读
 - ✨ iOS风格UI
+
+---
+
+## ❓ 常见问题
+
+### Q: 如何修改模型路径避免打包错误？
+**A:** 编辑 `cidian-cpp/CMakeLists.txt` 第 **166-171** 行，修改或注释掉模型复制命令。详见 [MODELS.md](MODELS.md)。
+
+### Q: 为什么不提供网盘下载模型？
+**A:** 为保证安全性和可靠性，建议从官方渠道（阿里巴巴达摩院 ModelScope）下载，速度快且可靠。
+
+### Q: 没有模型文件可以运行吗？
+**A:** 可以！程序会自动使用 Windows OCR API 和 Edge TTS 在线服务，无需下载模型。
+
+### Q: DeepSeek API 收费吗？
+**A:** DeepSeek API 价格实惠，新用户通常有免费额度。具体价格请查看 [DeepSeek 官网](https://platform.deepseek.com/)。
+
+### Q: 支持其他操作系统吗？
+**A:** 目前仅支持 Windows 10/11。Linux 和 macOS 支持在计划中。
 
 ---
 
